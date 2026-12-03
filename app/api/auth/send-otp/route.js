@@ -50,9 +50,14 @@ export async function POST(request) {
         return NextResponse.json({ ok: true, channel });
 
     } catch (err) {
-        console.error("send-otp error:", err);
+        console.log("SEND OTP ERROR:", {
+            message: err?.message,
+            code: err?.code,
+            status: err?.status,
+            moreInfo: err?.moreInfo,
+        });
 
-        if (err.code === 60203) {
+        if (String(err?.code) === "60203") {
             return NextResponse.json(
                 { error: "Trop de tentatives. Réessayez plus tard." },
                 { status: 429 }
