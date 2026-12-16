@@ -505,3 +505,117 @@
     .login-btn-primary { height: 46px; }
     .login-otp-row {gap: 5px;}
 }
+/* ─── Redesign: two separate cards, design tokens ───── */
+.login-page {
+    min-height: auto;
+    padding: 56px 16px;
+    background: var(--muted-bg);
+    align-items: flex-start;
+}
+
+.login-grid {
+    max-width: 1120px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    border-radius: 0;
+    overflow: visible;
+    box-shadow: none;
+}
+
+.login-panel {
+    border-radius: 18px;
+    background: var(--secondary);
+    min-height: 0;
+    padding: 32px;
+}
+
+.login-panel-title {
+    font-size: 32px;
+    line-height: 1.2;
+}
+
+.login-card-wrapper {
+    align-items: flex-start;
+    padding: 32px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--border), var(--shadow-sm);
+}
+
+.login-card {
+    max-width: none;
+}
+
+.login-btn-primary {
+    background: var(--primary);
+}
+
+.login-btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a3a3a3;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+.login-btn-outline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    border: 1px solid #d4d4d4;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+    transition: border-color 0.15s, color 0.15s;
+}
+
+.login-btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+@media (max-width: 767px) {
+    .login-page {
+        padding: 24px 12px;
+    }
+
+    .login-panel {
+        display: none;
+    }
+
+    .login-card-wrapper {
+        padding: 24px 16px;
+    }
+}
+
+@media (min-width: 768px) {
+    .login-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.login-panel-body {
+    margin-top: 56px;
+}
+
+.login-panel-footer {
+    margin-top: 48px;
+}

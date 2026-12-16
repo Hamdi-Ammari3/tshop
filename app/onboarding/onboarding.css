@@ -1233,3 +1233,72 @@
     min-width: 0;
     flex: 1;
 }
+/* ─── Redesign overrides ─────────────────────────────── */
+.ob-page {
+    background: var(--muted-bg);
+}
+
+.ob-hero-inner,
+.ob-grid {
+    max-width: var(--container);
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.ob-hero-inner {
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+.ob-grid {
+    padding-top: 40px;
+}
+
+.ob-hero-pills span svg {
+    color: var(--primary);
+}
+
+.ob-logo-preview,
+.ob-store-logo {
+    background: var(--secondary);
+}
+
+.ob-textarea {
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+}
+
+.ob-textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(22, 97, 254, 0.12);
+}
+
+.ob-char-count {
+    display: block;
+    text-align: right;
+    font-size: 11px;
+    color: #a3a3a3;
+}
+
+.ob-store-cover {
+    height: 112px;
+    background: linear-gradient(160deg, var(--primary) 35%, #0a0a0a 120%);
+}
+
+.ob-store-body .ob-store-header-row {
+    margin-top: -44px;
+    align-items: flex-end;
+}
+
+.ob-store-desc {
+    margin: 12px 0 4px;
+    font-size: 14px;
+    color: #404040;
+}

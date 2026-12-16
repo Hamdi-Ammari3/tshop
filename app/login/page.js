@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { signInWithCustomToken } from "firebase/auth";
@@ -352,6 +353,12 @@ export default function LoginPage() {
                                         </>
                                     )}
                                 </p>
+
+                                <div className="login-divider"><span>Vendeur</span></div>
+                                <Link href="/onboarding" className="login-btn-outline">
+                                    <FiShoppingBag size={16} />
+                                    Créer ma boutique
+                                </Link>
 
                                 {/* Terms — signup only */}
                                 {isSignup && (

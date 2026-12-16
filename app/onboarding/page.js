@@ -39,6 +39,7 @@ export default function Onboarding() {
 
     /* ── Form state ── */
     const [storeName, setStoreName] = useState("");
+    const [description, setDescription] = useState("");
     const [customSlug, setCustomSlug] = useState("");
     const [slugTouched, setSlugTouched] = useState(false);
     const [logo, setLogo] = useState(null);
@@ -185,6 +186,7 @@ export default function Onboarding() {
 
         await setDoc(doc(DB, "stores", slug), {
             name: storeName.trim(),
+            description: description.trim(),
             phone: storePhone,
             hasWhatsapp,
             slug,
@@ -202,7 +204,7 @@ export default function Onboarding() {
 
         // Hydrate StoreContext instantly
         setStore({
-            id: slug, name: storeName.trim(), phone: storePhone, hasWhatsapp,
+            id: slug, name: storeName.trim(), description: description.trim(), phone: storePhone, hasWhatsapp,
             slug, logo: logoUrl, ownerId: uid, shipping_fee: 8,
             rating: { average: 0, count: 0, total: 0 },
             aiPostsCount: 0, ordersQuota: 100, createdAt,
@@ -328,10 +330,10 @@ export default function Onboarding() {
     };
 
     const previewProducts = useMemo(() => [
-        { name: "Produit vedette", price: "89 TND" },
-        { name: "Nouveauté", price: "129 TND" },
-        { name: "Best-seller", price: "59 TND" },
-        { name: "Coup de cœur", price: "199 TND" },
+        { name: "Produit vedette", price: "89 DT" },
+        { name: "Nouveauté", price: "129 DT" },
+        { name: "Best-seller", price: "59 DT" },
+        { name: "Coup de cœur", price: "199 DT" },
     ], []);
 
     if (authLoading) {
@@ -368,8 +370,9 @@ export default function Onboarding() {
                             </p>
                         </div>
                         <div className="ob-hero-pills">
-                            <span><FiZap size={12} color="#006de2" /> Sans frais fixes</span>
-                            <span><FiStar size={12} color="#006de2" /> +150K acheteurs/mois</span>
+                            <span><FiZap size={12} /> Sans frais fixes</span>
+                            <span><FiShield size={12} /> Paiement à la livraison</span>
+                            <span><FiPackage size={12} /> 20 commandes offertes</span>
                         </div>
                     </div>
                 </div>
@@ -552,6 +555,20 @@ export default function Onboarding() {
 
                     )}
 
+                    {/* DESCRIPTION */}
+                    <div className="ob-field">
+                        <label>Description courte <span className="ob-optional">(optionnel)</span></label>
+                        <textarea
+                            className="ob-textarea"
+                            rows={3}
+                            maxLength={160}
+                            placeholder="Décrivez votre boutique en une phrase"
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                        />
+                        <span className="ob-char-count">{description.length}/160</span>
+                    </div>
+
                     {/* TOAST */}
                     {toast && (
                         <div className={`ob-toast ob-toast-${toast.type}`}>
@@ -607,6 +624,7 @@ export default function Onboarding() {
                             <div className="ob-browser-url">https://{domain}</div>
                         </div>
 
+                        <div className="ob-store-cover" />
                         <div className="ob-store-body">
                             <div className="ob-store-header-row">
                                 <div className="ob-store-logo">
@@ -617,10 +635,13 @@ export default function Onboarding() {
                                     <p><FiGlobe size={11} /> {domain}</p>
                                 </div>
                             </div>
+                            <p className="ob-store-desc">
+                                {description.trim() || "Votre description apparaîtra ici pour présenter votre boutique aux clients."}
+                            </p>
 
                             <div className="ob-store-stats">
                                 <div>
-                                    <span><FiStar size={12} className="ob-stat-star" /> Rating</span>
+                                    <span><FiStar size={12} className="ob-stat-star" /> Nouveau</span>
                                     <small>Note</small>
                                 </div>
                                 <div>
