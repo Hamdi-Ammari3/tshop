@@ -1,9 +1,10 @@
 "use client";
 
+import PageHeader from "../PageHeader";
 import { useEffect, useState } from "react";
 import {
     FiUpload, FiSave, FiPhone, FiTruck, FiCheckCircle,
-    FiX, FiAlertCircle, FiLoader, FiMessageCircle, FiShoppingBag,
+    FiX, FiAlertCircle, FiLoader, FiMessageCircle, FiShoppingBag, FiGlobe,
 } from "react-icons/fi";
 import { doc, updateDoc } from "firebase/firestore";
 import { DB } from "../../../lib/firebaseConfig";
@@ -16,6 +17,7 @@ export default function SettingsPage() {
     const { store } = useStore();
 
     const [name,         setName]         = useState("");
+    const [description,  setDescription]  = useState("");
     const [phone,        setPhone]        = useState("");
     const [hasWhatsapp,  setHasWhatsapp]  = useState(false);
     const [shippingFee,  setShippingFee]  = useState(8);
@@ -28,6 +30,7 @@ export default function SettingsPage() {
     useEffect(() => {
         if (!store) return;
         setName(store.name || "");
+        setDescription(store.description || "");
         setPhone(store.phone || "");
         setHasWhatsapp(store.hasWhatsapp || false);
         setShippingFee(store.shipping_fee ?? 8);
@@ -105,6 +108,7 @@ export default function SettingsPage() {
 
             await updateDoc(doc(DB, "stores", store.id), {
                 name: name.trim(),
+                description: description.trim(),
                 phone,
                 hasWhatsapp,
                 shipping_fee: Number(shippingFee) || 0,
@@ -124,16 +128,17 @@ export default function SettingsPage() {
 
     const initial = (name?.[0] || "B").toUpperCase();
 
+    const domain = store ? `${store.slug}.${process.env.NEXT_PUBLIC_ROOT_DOMAIN || "tunishop.com"}` : "";
+    const createdAt = store?.createdAt?.toDate ? store.createdAt.toDate() : store?.createdAt ? new Date(store.createdAt) : null;
+    const createdLabel = createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt.toLocaleDateString("fr-FR") : "";
+
     return (
         <div className="st-page">
 
-            {/* TOP */}
-            <div className="st-top">
-                <h1>Paramètres</h1>
-                <p>Gérez les informations de votre boutique</p>
-            </div>
+            <PageHeader title="Paramètres" subtitle="Gérez les informations de votre boutique" />
 
             <form onSubmit={handleSubmit} className="st-body">
+                <div className="st-main">
 
                 {/* ── SECTION: IDENTITÉ ── */}
                 <div className="st-section">
@@ -185,6 +190,31 @@ export default function SettingsPage() {
                                 onChange={(e) => setName(e.target.value)}
                             />
                         </div>
+                    </div>
+
+                    {/* DOMAIN (read-only) */}
+                    <div className="st-field">
+                        <label className="st-label">Nom de domaine</label>
+                        <div className="st-input-wrap st-input-locked">
+                            <FiGlobe size={15} className="st-input-icon" />
+                            <input type="text" value={domain} readOnly />
+                            <span className="st-locked-tag">Verrouillé</span>
+                        </div>
+                        <span className="st-hint">Contactez le support pour modifier votre nom de domaine.</span>
+                    </div>
+
+                    {/* DESCRIPTION */}
+                    <div className="st-field">
+                        <label className="st-label">Description</label>
+                        <textarea
+                            className="st-textarea"
+                            rows={3}
+                            maxLength={160}
+                            placeholder="Ex : Vêtements tendance pour femmes, livraison partout en Tunisie."
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                        />
+                        <span className="st-hint st-hint-right">{description.length}/160</span>
                     </div>
                 </div>
 
@@ -249,7 +279,7 @@ export default function SettingsPage() {
                     </div>
 
                     <div className="st-field">
-                        <label className="st-label">Frais de livraison (TND)</label>
+                        <label className="st-label">Frais de livraison (DT)</label>
                         <div className="st-input-wrap st-input-wrap-sm">
                             <FiTruck size={14} className="st-input-icon" />
                             <input
@@ -282,23 +312,35 @@ export default function SettingsPage() {
                     </div>
                 )}
 
-                {/* ── SAVE ── */}
-                <div className="st-footer">
-                    <button type="submit" className="st-save-btn" disabled={loading}>
-                        {loading ? (
-                            <>
-                                <FiLoader className="spin-icon" size={15} />
-                                {uploadProgress > 0 ? `Envoi... ${uploadProgress}%` : "Enregistrement..."}
-                            </>
-                        ) : (
-                            <>
-                                <FiSave size={15} />
-                                Enregistrer les modifications
-                            </>
-                        )}
-                    </button>
                 </div>
 
+                {/* ── SUMMARY + SAVE ── */}
+                <aside className="st-aside">
+                    <div className="st-summary">
+                        <p className="st-summary-title">Résumé</p>
+                        <dl>
+                            <div><dt>Boutique</dt><dd>{name || "—"}</dd></div>
+                            <div><dt>Domaine</dt><dd>{domain}</dd></div>
+                            <div><dt>Téléphone</dt><dd>{phone ? `+216 ${phone}` : "—"}</dd></div>
+                            <div><dt>WhatsApp</dt><dd>{hasWhatsapp ? "Activé" : "Désactivé"}</dd></div>
+                            <div><dt>Livraison</dt><dd>{Number(shippingFee) > 0 ? `${Number(shippingFee)} DT` : "Gratuite"}</dd></div>
+                            {createdLabel && <div><dt>Créée le</dt><dd>{createdLabel}</dd></div>}
+                        </dl>
+                        <button type="submit" className="st-save-btn" disabled={loading}>
+                            {loading ? (
+                                <>
+                                    <FiLoader className="spin-icon" size={15} />
+                                    {uploadProgress > 0 ? `Envoi... ${uploadProgress}%` : "Enregistrement..."}
+                                </>
+                            ) : (
+                                <>
+                                    <FiSave size={15} />
+                                    Enregistrer les modifications
+                                </>
+                            )}
+                        </button>
+                    </div>
+                </aside>
             </form>
         </div>
     );

@@ -3,9 +3,9 @@
    ────────────────────────────────────────────────────── */
 
 .sh-page {
-    --sh-primary: #006de2;
-    --sh-primary-hover: rgba(0, 109, 226, 0.8);
-    --sh-primary-soft: rgba(0, 109, 226, 0.1);
+    --sh-primary: var(--primary);
+    --sh-primary-hover: rgba(22, 97, 254, 0.8);
+    --sh-primary-soft: rgba(22, 97, 254, 0.1);
     --sh-secondary: #1f2937;
     --sh-border: #e5e7eb;
     --sh-bg-muted: #f9fafb;

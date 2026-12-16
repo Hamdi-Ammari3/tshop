@@ -38,7 +38,7 @@
 
 .breadcrumb-link:hover{
 
-    color:#006de2;
+    color:var(--primary);
 
 }
 
@@ -84,7 +84,7 @@
 .products-toolbar-header > h5 {
     font-size:12px;
     font-weight:500;
-    color:#006de2;
+    color:var(--primary);
     margin:0px;
     text-transform: uppercase;
 }
@@ -131,7 +131,7 @@
 
 .products-sort select:focus{
 
-    border-color:#006de2;
+    border-color:var(--primary);
 
 }
 
@@ -168,7 +168,7 @@
 
     border:none;
 
-    background:#006de2;
+    background:var(--primary);
 
     color:white;
 
@@ -190,7 +190,7 @@
 
     transform:translateY(-2px);
 
-    background:#0058b8;
+    background:var(--primary-hover);
 
 }
 

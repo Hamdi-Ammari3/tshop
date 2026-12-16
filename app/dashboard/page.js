@@ -1,5 +1,7 @@
 "use client";
 
+import PageHeader from "./PageHeader";
+import { formatPrice } from "../../lib/productDisplay";
 import { useState } from "react";
 import Link from "next/link";
 import { useStore } from "../../context/StoreContext";
@@ -60,7 +62,6 @@ export default function DashboardHome() {
     const { products, orders, loading, pendingOrders, completedOrders, revenue } = useDashboard();
     const router = useRouter();
 
-    const [copied, setCopied]           = useState(false);
     const [logoutLoading, setLogoutLoading] = useState(false);
 
     const handleLogout = async () => {
@@ -97,23 +98,6 @@ export default function DashboardHome() {
         );
     }
 
-    /* ── Store URL ── */
-    const isLocal  = typeof window !== "undefined" && window.location.hostname === "localhost";
-    const storeUrl = isLocal
-        ? `/store/${store.slug}`
-        : `https://${store.slug}.${process.env.NEXT_PUBLIC_ROOT_DOMAIN}`;
-    const storeDomain = `${store.slug}.tunishop.com`;
-
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(
-                isLocal ? `${window.location.origin}/store/${store.slug}` : `https://${storeDomain}`
-            );
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-        } catch (err) { console.error(err); }
-    };
-
     /* ── Quota ── */
     const ordersQuota = Number(store?.ordersQuota ?? 20);
     const ordersUsed  = Array.isArray(orders) ? orders.length : 0;
@@ -130,7 +114,7 @@ export default function DashboardHome() {
         { icon: FiBox,       label: "Produits actifs",    value: products.length,          hint: products.length > 0 ? "Produits en ligne" : "Aucun produit", tint: "ds-tint-blue"  },
         { icon: FiCheck,     label: "Commandes livrées",  value: completedOrders.length,   hint: "Toutes catégories",                                          tint: "ds-tint-green" },
         { icon: FiClock,     label: "En attente",         value: pendingOrders.length,     hint: pendingOrders.length > 0 ? "À traiter" : "Aucune commande",   tint: "ds-tint-amber" },
-        { icon: FiDollarSign,label: "Revenu total",       value: `${new Intl.NumberFormat("fr-TN",{minimumFractionDigits:3,maximumFractionDigits:3}).format(revenue)} TND`, hint: `${shippingOrders} en cours`, tint: "ds-tint-navy" },
+        { icon: FiDollarSign,label: "Revenu total",       value: formatPrice(revenue), hint: `${shippingOrders} en cours`, tint: "ds-tint-navy" },
     ];
 
     const recentOrders = [...(orders || [])]
@@ -144,36 +128,7 @@ export default function DashboardHome() {
     return (
         <div className="ds-home">
 
-            {/* ── PAGE HEADER ── */}
-            <div className="ds-page-header">
-                <div className="ds-page-header-left">
-                    <h1>Bonjour, {store.name} 👋</h1>
-                    <p>Voici un aperçu de votre activité aujourd'hui</p>
-                </div>
-                <div className="ds-page-header-right">
-                    {/* Store URL pill */}
-                    <div className="ds-store-url-pill">
-                        <FiGlobe size={13} />
-                        <span>{storeDomain}</span>
-                        <button
-                            className={`ds-url-copy ${copied ? "ds-url-copied" : ""}`}
-                            onClick={handleCopy}
-                            title="Copier le lien"
-                        >
-                            {copied ? <FiCheck size={13} /> : <FiCopy size={13} />}
-                        </button>
-                        <Link
-                            href={storeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="ds-url-open"
-                            title="Ouvrir la boutique"
-                        >
-                            <FiExternalLink size={13} />
-                        </Link>
-                    </div>
-                </div>
-            </div>
+            <PageHeader title={`Bonjour, ${store.name} 👋`} subtitle="Voici un aperçu de votre activité aujourd'hui" />
 
             {/* ── QUOTA BANNER ── */}
             <div className="ds-quota-banner">
@@ -183,7 +138,8 @@ export default function DashboardHome() {
                     </div>
                     <p className="ds-quota-number">
                         {ordersLeft}
-                        <span className="ds-quota-label"> commandes restantes</span>
+                        <span className="ds-quota-total">/{ordersQuota}</span>
+                        <span className="ds-quota-label"> commandes gratuites restantes</span>
                     </p>
                     <p className="ds-quota-hint">
                         Chaque commande reçue consomme 1 unité de votre quota gratuit.
@@ -276,7 +232,7 @@ export default function DashboardHome() {
                                         </p>
                                     </div>
                                     <div className="ds-order-right">
-                                        <p className="ds-order-price">{o.total_amount ?? o.subtotal ?? 0} TND</p>
+                                        <p className="ds-order-price">{formatPrice(o.total_amount ?? o.subtotal ?? 0)}</p>
                                         <span className={`ds-badge ${STATUS_CLASS[status] || "ds-badge-gray"}`}>
                                             {STATUS_LABEL[status] || status}
                                         </span>
@@ -305,7 +261,7 @@ export default function DashboardHome() {
                                 <span className="ds-product-rank">{i + 1}</span>
                                 <div className="ds-product-info">
                                     <p className="ds-product-name">{p.name}</p>
-                                    <p className="ds-product-meta">{p.price} TND · {p.inventory ?? p.stock ?? 0} en stock</p>
+                                    <p className="ds-product-meta">{formatPrice(p.price)} · {p.trackInventory === false ? "stock libre" : `${p.inventory ?? 0} en stock`}</p>
                                 </div>
                                 <div className="ds-product-sales">
                                     <FiTrendingUp size={12} className="ds-trend-icon" />

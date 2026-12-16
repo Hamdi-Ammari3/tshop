@@ -1,5 +1,7 @@
 "use client";
 
+import PageHeader from "../PageHeader";
+import { formatPrice } from "../../../lib/productDisplay";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { deleteDoc, doc } from "firebase/firestore";
@@ -65,7 +67,7 @@ function VariantsBlock({ product }) {
                         <div key={v.id} className="pr-exp-row">
                             <span className="pr-exp-row-label">{label}</span>
                             <span className="pr-exp-row-meta">
-                                <span className="pr-exp-row-price">{v.price} TND</span>
+                                <span className="pr-exp-row-price">{formatPrice(v.price)}</span>
                                 <StockInline stock={Number(v.inventory || 0)} />
                             </span>
                         </div>
@@ -87,11 +89,11 @@ function LotsBlock({ product }) {
                         <span className="pr-exp-row-label">
                             Lot de {lot.quantity}
                             <span className="pr-exp-row-sub">
-                                ({(lot.price / lot.quantity).toFixed(1)} TND/u)
+                                ({formatPrice(lot.price / lot.quantity)}/u)
                             </span>
                         </span>
                         <span className="pr-exp-row-meta">
-                            <span className="pr-exp-row-price">{lot.price} TND</span>
+                            <span className="pr-exp-row-price">{formatPrice(lot.price)}</span>
                         </span>
                     </div>
                 ))}
@@ -127,7 +129,7 @@ function ProductCard({ product, onRequestDelete }) {
                     </div>
                     <p className="pr-card-category">{product.category || "—"}</p>
                     <div className="pr-card-meta">
-                        <span className="pr-card-price">{product.price} TND</span>
+                        <span className="pr-card-price">{formatPrice(product.price)}</span>
                         <StockInline stock={stock} />
                         <span className="pr-card-sales">{product.sales || 0} vendus</span>
                         {product.variants?.length ? (
@@ -245,20 +247,17 @@ export default function ProductsPage() {
     return (
         <div className="pr-page">
 
-            {/* HEADER */}
-            <div className="pr-page-header">
-                <div>
-                    <h1 className="pr-page-title">Produits</h1>
-                    <p className="pr-page-subtitle">
-                        {products.length} produit{products.length !== 1 ? "s" : ""} dans votre catalogue
-                    </p>
-                </div>
-                <Link href="/dashboard/products/new" className="pr-btn-primary">
-                    <FiPlus size={15} />
-                    <span className="pr-btn-primary-full">Ajouter un produit</span>
-                    <span className="pr-btn-primary-short">Ajouter</span>
-                </Link>
-            </div>
+            <PageHeader
+                title="Produits"
+                subtitle={`${products.length} produit${products.length !== 1 ? "s" : ""} dans votre catalogue`}
+                actions={
+                    <Link href="/dashboard/products/new" className="ds-top-action">
+                        <FiPlus />
+                        <span className="ds-top-action-long">Ajouter un produit</span>
+                        <span className="ds-top-action-short">Ajouter</span>
+                    </Link>
+                }
+            />
 
             {/* FILTERS */}
             <div className="pr-filters-row">

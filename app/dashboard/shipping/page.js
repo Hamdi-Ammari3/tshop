@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "../PageHeader";
 import { useState, useEffect } from "react";
 import {
     FiTruck, FiPlus, FiTrash2, FiKey, FiUser, FiLock,
@@ -432,15 +433,7 @@ export default function ShippingPage() {
 
     return (
         <div className="sh-page">
-            {/* HEADER */}
-            <div className="sh-page-header">
-                <div>
-                    <h1 className="sh-page-title">Livraison</h1>
-                    <p className="sh-page-subtitle">
-                        Connectez vos transporteurs et expédiez vos commandes en un clic
-                    </p>
-                </div>
-            </div>
+            <PageHeader title="Livraison" subtitle="Connectez vos transporteurs et expédiez vos commandes en un clic" />
 
             {/* STATS */}
             <div className="sh-stats-grid">

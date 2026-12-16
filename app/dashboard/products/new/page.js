@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "../../PageHeader";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
@@ -101,7 +102,7 @@ function VariantComboContent({ variant, onVariantChange, onVariantImageChange })
             <div className="np-combo-fields">
                 <div className="np-combo-row">
                     <div className="np-field">
-                        <label>Prix (TND)</label>
+                        <label>Prix (DT)</label>
                         <input
                             type="number"
                             min="0"
@@ -187,7 +188,7 @@ function VariantComboRow({
                     <div>
                         <p className="np-combo-label">{label}</p>
                         <p className="np-combo-sub">
-                            {variant.price ? `${formatPrice(variant.price)} TND` : "Prix non défini"}
+                            {variant.price ? `${formatPrice(variant.price)} DT` : "Prix non défini"}
                             {" · "}
                             {variant.inventory !== "" ? `${variant.inventory} en stock` : "Stock non défini"}
                         </p>
@@ -625,10 +626,7 @@ export default function NewProductPage() {
                 <FiArrowLeft size={14} /> Retour aux produits
             </Link>
 
-            <div className="np-header">
-                <h1>Ajouter un produit</h1>
-                <p>Ajoutez un nouvel article à votre boutique</p>
-            </div>
+            <PageHeader title="Ajouter un produit" subtitle="Ajoutez un nouvel article à votre boutique" />
 
             <form onSubmit={handleSubmit} className="np-form">
 
@@ -715,7 +713,7 @@ export default function NewProductPage() {
                 <SectionCard icon={FiTag} title="Prix" subtitle="Définissez le prix de vente du produit.">
                     {!hasDiscount ? (
                         <div className="np-field np-field-sm">
-                            <label>Prix (TND)</label>
+                            <label>Prix (DT)</label>
                             <input type="number" min="0" placeholder="0.000" value={price} onChange={(e) => setPrice(e.target.value)} />
                         </div>
                     ) : (
@@ -934,7 +932,7 @@ export default function NewProductPage() {
                                             />
                                         </div>
                                         <div className="np-field">
-                                            <label>Prix du lot (TND)</label>
+                                            <label>Prix du lot (DT)</label>
                                             <input 
                                                 type="number" 
                                                 min="0" 

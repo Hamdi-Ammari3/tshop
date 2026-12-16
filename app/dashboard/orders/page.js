@@ -1,5 +1,7 @@
 "use client";
 
+import PageHeader from "../PageHeader";
+import { formatPrice } from "../../../lib/productDisplay";
 import React, { useMemo, useState } from "react";
 import {
     FiSearch, FiShoppingBag, FiPhone, FiMapPin, FiCheck, FiX,
@@ -141,7 +143,7 @@ function OrderRow({ order, actionLoading, onStatusChange, onDeliver }) {
                 </div>
 
                 <div className="or-row-actions-col">
-                    <p className="or-row-total">{order.subtotal || 0} TND</p>
+                    <p className="or-row-total">{formatPrice(order.total_amount ?? order.subtotal ?? 0)}</p>
                     <div className="or-row-actions">
                         {status === "en-attente" && (
                             <>
@@ -347,15 +349,10 @@ export default function OrdersPage() {
     return (
         <div className="or-page">
 
-            {/* HEADER */}
-            <div className="or-page-header">
-                <div>
-                    <h1 className="or-page-title">Commandes</h1>
-                    <p className="or-page-subtitle">
-                        {orders.length} commande{orders.length !== 1 ? "s" : ""} reçue{orders.length !== 1 ? "s" : ""}
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                title="Commandes"
+                subtitle={`${orders.length} commande${orders.length !== 1 ? "s" : ""} reçue${orders.length !== 1 ? "s" : ""}`}
+            />
 
             {/* FILTERS */}
             <div className="or-filters-row">

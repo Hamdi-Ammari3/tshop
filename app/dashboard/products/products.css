@@ -5,9 +5,9 @@
    ────────────────────────────────────────────────────── */
 
 .pr-page {
-    --pr-primary: #006de2;
-    --pr-primary-hover: rgba(0, 109, 226, 0.8);
-    --pr-primary-soft: rgba(0, 109, 226, 0.1);
+    --pr-primary: var(--primary);
+    --pr-primary-hover: rgba(22, 97, 254, 0.8);
+    --pr-primary-soft: rgba(22, 97, 254, 0.1);
     --pr-secondary: #1f2937;
     --pr-secondary-soft: rgba(31, 41, 55, 0.05);
     --pr-border: #e5e7eb;
