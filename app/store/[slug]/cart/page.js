@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "../../../../lib/productDisplay";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -7,7 +8,7 @@ import {
     FiShield, FiTruck, FiTag,
 } from "react-icons/fi";
 import { usePublicStore } from "../../../../context/PublicStoreContext";
-import "./cart.css";
+import "../../../cart/cart.css";
 
 /* ─── HELPERS ─────────────────────────────────────────── */
 
@@ -109,13 +110,13 @@ function CartItemRow({ item, productUrl, onUpdateQuantity, onRemove }) {
 
                     <div className="ct-price-block">
                         {!item.selectedLot && (
-                            <span className="ct-unit-price">{unitPrice} TND × {item.quantity}</span>
+                            <span className="ct-unit-price">{formatPrice(unitPrice)} × {item.quantity}</span>
                         )}
                         <div className="ct-total-line">
                             {!item.selectedLot && oldPrice && oldPrice > unitPrice && (
-                                <span className="ct-old-price">{(oldPrice * item.quantity).toFixed(2)} TND</span>
+                                <span className="ct-old-price">{formatPrice(oldPrice * item.quantity)}</span>
                             )}
-                            <span className="ct-total-price">{total} TND</span>
+                            <span className="ct-total-price">{formatPrice(total)}</span>
                         </div>
                     </div>
                 </div>
@@ -176,13 +177,13 @@ export default function CartPage() {
             <nav className="ct-breadcrumb">
                 <Link href={homeUrl} className="ct-breadcrumb-link">Accueil</Link>
                 <FiChevronRight size={13} />
-                <span className="ct-breadcrumb-current">Panier</span>
+                <span className="ct-breadcrumb-current">Mon panier</span>
             </nav>
 
             {/* TITLE */}
             <div className="ct-title-row">
                 <h1 className="ct-title">
-                    Panier
+                    Mon panier
                     <span className="ct-item-count">
                         ({cart.length} produit{cart.length > 1 ? "s" : ""})
                     </span>
@@ -233,17 +234,17 @@ export default function CartPage() {
                         <dl className="ct-summary-rows">
                             <div className="ct-summary-row">
                                 <dt>Sous-total</dt>
-                                <dd>{cartSubtotal} TND</dd>
+                                <dd>{formatPrice(cartSubtotal)}</dd>
                             </div>
                             {savings > 0 && (
                                 <div className="ct-summary-row ct-summary-row-savings">
                                     <dt><FiTag size={13} /> Économies</dt>
-                                    <dd>-{savings.toFixed(2)} TND</dd>
+                                    <dd>-{formatPrice(savings)}</dd>
                                 </div>
                             )}
                             <div className="ct-summary-row">
                                 <dt>Livraison</dt>
-                                <dd>{shippingFee > 0 ? `${shippingFee} TND` : "Gratuite"}</dd>
+                                <dd>{shippingFee > 0 ? formatPrice(shippingFee) : "Gratuite"}</dd>
                             </div>
                         </dl>
 
@@ -251,11 +252,11 @@ export default function CartPage() {
 
                         <div className="ct-summary-total">
                             <span>Total</span>
-                            <h2>{cartTotal} TND</h2>
+                            <h2>{formatPrice(cartTotal)}</h2>
                         </div>
 
                         <Link href={checkoutUrl} className="ct-btn-primary-full">
-                            Passer à la caisse
+                            Passer la commande
                         </Link>
                     </div>
                 </aside>

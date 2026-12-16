@@ -762,3 +762,37 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+/* Store-site additions */
+.pd-eyebrow {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.pd-contact {
+  padding: 16px;
+}
+
+.pd-contact-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pd-contact-actions .pd-btn {
+  padding: 8px;
+  font-size: 13px;
+}
+
+.pd-btn-wa {
+  background: #25d366;
+  color: #fff;
+}
+
+.pd-btn-wa:hover {
+  background: #3ad874;
+}

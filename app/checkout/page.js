@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "../../lib/productDisplay";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -631,9 +632,9 @@ export default function CheckoutPage() {
                                         </div>
                                         <div className="ck-summary-item-info">
                                             <p>{item.name}</p>
-                                            <span>{unitPrice} TND × {item.quantity}</span>
+                                            <span>{formatPrice(unitPrice)} × {item.quantity}</span>
                                         </div>
-                                        <strong>{total} TND</strong>
+                                        <strong>{formatPrice(total)}</strong>
                                     </li>
                                 );
                             })}
@@ -644,17 +645,17 @@ export default function CheckoutPage() {
                         <dl className="ck-summary-rows">
                             <div className="ck-summary-row">
                                 <dt>Sous-total</dt>
-                                <dd>{cartSubtotal} TND</dd>
+                                <dd>{formatPrice(cartSubtotal)}</dd>
                             </div>
                             {savings > 0 && (
                                 <div className="ck-summary-row ck-summary-row-savings">
                                     <dt><FiTag size={13} /> Économies</dt>
-                                    <dd>-{savings.toFixed(2)} TND</dd>
+                                    <dd>-{formatPrice(savings)}</dd>
                                 </div>
                             )}
                             <div className="ck-summary-row">
                                 <dt>Livraison</dt>
-                                <dd>{shippingFee > 0 ? `${shippingFee} TND` : "Gratuite"}</dd>
+                                <dd>{shippingFee > 0 ? formatPrice(shippingFee) : "Gratuite"}</dd>
                             </div>
                         </dl>
 
@@ -662,7 +663,7 @@ export default function CheckoutPage() {
 
                         <div className="ck-summary-total">
                             <span>Total</span>
-                            <h2>{cartTotal} TND</h2>
+                            <h2>{formatPrice(cartTotal)}</h2>
                         </div>
 
                         <p className="ck-summary-note">
