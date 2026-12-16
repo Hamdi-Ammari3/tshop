@@ -1,0 +1,331 @@
+/* ─────────────────────────────────────────────────────────────
+   T-Shop design system (ported from the Lovable design to plain CSS)
+   Blue #1661fe · black #0a0a0a · white. Shared by every surface.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+
+  --background: #ffffff;
+  --foreground: #020618;
+  --card: #ffffff;
+  --primary: #1661fe;
+  --primary-hover: #2f72fe;
+  --primary-fg: #ffffff;
+  --primary-soft: rgba(22, 97, 254, 0.1);
+  --primary-softer: rgba(22, 97, 254, 0.05);
+  --secondary: #0a0a0a;
+  --secondary-fg: #ffffff;
+  --muted: #f1f5f9;
+  --muted-bg: rgba(241, 245, 249, 0.4);
+  --muted-fg: #62748e;
+  --accent: #f1f5f9;
+  --accent-fg: #0f172b;
+  --border: #e2e8f0;
+  --ring: #90a1b9;
+  --destructive: #e7000b;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --warning: #d97706;
+  --warning-soft: #fef3c7;
+  --purple-soft: #f3e8ff;
+  --purple: #6b21a8;
+  --whatsapp: #22c55e;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    var(--font-arabic, sans-serif), sans-serif;
+  --container: 1280px;
+}
+
+/* ── Base ─────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  background: var(--background);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Layout ───────────────────────────────────────────────── */
+
+.ts-container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* ── Buttons (shadcn button variants) ─────────────────────── */
+
+.ts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+  text-decoration: none;
+}
+
+.ts-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ts-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.ts-btn:disabled,
+.ts-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ts-btn-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
+  box-shadow: var(--shadow);
+}
+
+.ts-btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.ts-btn-dark {
+  background: var(--secondary);
+  color: var(--secondary-fg);
+  box-shadow: var(--shadow-sm);
+}
+
+.ts-btn-dark:hover {
+  background: #2a2a2a;
+}
+
+.ts-btn-outline {
+  background: var(--background);
+  border-color: var(--border);
+  color: var(--foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+.ts-btn-outline:hover {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.ts-btn-ghost {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.ts-btn-ghost:hover {
+  background: var(--accent);
+}
+
+.ts-btn-link {
+  background: transparent;
+  color: var(--primary);
+  padding: 0 8px;
+}
+
+.ts-btn-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ts-btn-danger {
+  background: var(--destructive);
+  color: #fff;
+}
+
+.ts-btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.ts-btn-lg {
+  height: 40px;
+  padding: 0 32px;
+}
+
+.ts-btn-icon {
+  width: 36px;
+  padding: 0;
+}
+
+.ts-btn-block {
+  width: 100%;
+}
+
+/* ── Surfaces ─────────────────────────────────────────────── */
+
+.ts-card {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* ── Form controls ───────────────────────────────────────── */
+
+.ts-input,
+.ts-select,
+.ts-textarea {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  font-size: 14px;
+  box-shadow: var(--shadow-sm);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ts-textarea {
+  height: auto;
+  min-height: 80px;
+  padding: 8px 12px;
+  resize: vertical;
+}
+
+.ts-input:focus,
+.ts-select:focus,
+.ts-textarea:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px rgba(144, 161, 185, 0.35);
+}
+
+.ts-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+/* ── Badges ───────────────────────────────────────────────── */
+
+.ts-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ts-badge-amber { background: var(--warning-soft); color: #92400e; }
+.ts-badge-blue { background: #dbeafe; color: #1e40af; }
+.ts-badge-purple { background: var(--purple-soft); color: var(--purple); }
+.ts-badge-green { background: var(--success-soft); color: #166534; }
+.ts-badge-gray { background: var(--muted); color: var(--muted-fg); }
+.ts-badge-red { background: #fee2e2; color: #991b1b; }
+
+/* ── Misc ─────────────────────────────────────────────────── */
+
+.ts-spin {
+  animation: ts-spin 1s linear infinite;
+}
+
+@keyframes ts-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ts-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ts-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

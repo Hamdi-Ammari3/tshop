@@ -1,134 +1,23 @@
-"use client";
-
 import Link from "next/link";
-import {FiArrowRight,FiShoppingBag,FiTruck,FiTrendingUp,FiGlobe} from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
+import { BsShop } from "react-icons/bs";
 import "./SellerCTA.css";
 
 export default function SellerCTA() {
-
-    const stats = [
-
-        {
-            icon: <FiGlobe />,
-            title: "Site e-commerce",
-            subtitle: "professionnel en quelques minutes",
-        },
-
-        {
-            icon: <FiTrendingUp />,
-            title: "Marketplace",
-            subtitle: "plus de visibilité pour vos produits",
-        },
-
-        {
-            icon: <FiShoppingBag />,
-            title: "20 commandes",
-            subtitle: "offertes pour commencer",
-        },
-
-        {
-            icon: <FiTruck />,
-            title: "Livraison",
-            subtitle: "intégrée avec nos partenaires",
-        },
-
-    ];
-
     return (
-
-        <section className="seller-section">
-
-            <div className="seller-container">
-
-                <div className="seller-background-circle seller-circle-one"></div>
-                <div className="seller-background-circle seller-circle-two"></div>
-
-                <div className="seller-grid">
-
-                    {/* LEFT */}
-
-                    <div className="seller-left">
-
-                        <span className="seller-badge">
-
-                            <FiShoppingBag />
-
-                            Espace vendeurs
-
-                        </span>
-
-                        <h2>
-
-                            Votre boutique en ligne,
-                            <span> prête en quelques minutes.</span>
-
-                        </h2>
-
-                        <p>
-
-                            Site e-commerce, marketplace et livraison intégrée.
-                            Recevez <strong>20 commandes offertes</strong> pour démarrer.
-
-                        </p>
-
-                        <div className="seller-actions">
-
-                            <Link
-                                href="/onboarding"
-                                className="seller-primary-btn"
-                            >
-
-                                Créer ma boutique
-
-                                <FiArrowRight />
-
-                            </Link>
-
-                        </div>
-
-                    </div>
-
-                    {/* RIGHT */}
-
-                    <div className="seller-stats">
-
-                        {stats.map((item, index) => (
-
-                            <div
-                                key={index}
-                                className="seller-stat-card"
-                            >
-
-                                <div className="seller-stat-icon">
-
-                                    {item.icon}
-
-                                </div>
-
-                                <h3>
-
-                                    {item.title}
-
-                                </h3>
-
-                                <p>
-
-                                    {item.subtitle}
-
-                                </p>
-
-                            </div>
-
-                        ))}
-
-                    </div>
-
+        <section id="vendeurs" className="scta">
+            <div className="ts-container scta-inner">
+                <div className="scta-icon">
+                    <BsShop />
                 </div>
-
+                <div className="scta-text">
+                    <h2>Votre boutique a sa place sur T-Shop</h2>
+                    <p>Présentez vos produits et développez votre activité en Tunisie.</p>
+                </div>
+                <Link href="/onboarding" className="ts-btn ts-btn-primary scta-btn">
+                    Créer ma boutique <FiArrowRight />
+                </Link>
             </div>
-
         </section>
-
     );
-
 }

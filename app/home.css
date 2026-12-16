@@ -1,0 +1,47 @@
+.home {
+  min-height: 100vh;
+  background: var(--muted-bg);
+}
+
+.home-chips {
+  overflow-x: auto;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  scrollbar-width: none;
+}
+
+.home-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.home-chips-row {
+  display: flex;
+  width: max-content;
+  gap: 8px;
+}
+
+.home-chip {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--foreground);
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.home-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.home-band {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+
+.home-band-top {
+  border-bottom: 0;
+}

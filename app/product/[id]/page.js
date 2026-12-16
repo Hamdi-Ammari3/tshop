@@ -3,9 +3,11 @@
 import { useMemo, useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { getProduct, getCategoryProducts } from "../../../lib/products";
-import ProductSection from "../../components/ProductSection";
+import ProductCard from "../../components/ProductCard";
+import { categories } from "../../../data/categories";
+import { formatPrice, productBadge } from "../../../lib/productDisplay";
+import { BsShop } from "react-icons/bs";
 import { useMarketplaceCart } from "../../../context/MarketplaceCartContext";
 import {
   FiMinus,
@@ -24,6 +26,7 @@ import {
   FiHeart,
   FiShare2,
   FiAlertCircle,
+  FiCheckCircle,
 } from "react-icons/fi";
 import "./product.css";
 
@@ -43,6 +46,7 @@ export default function ProductPage() {
   const [manualImage, setManualImage] = useState(true);
   const [loading, setLoading] = useState(true);
   const [variantError, setVariantError] = useState("");
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -59,9 +63,9 @@ export default function ProductPage() {
         setVariantError("");
 
         if (data?.category_slug) {
-          const result = await getCategoryProducts(data.category_slug, 6);
+          const result = await getCategoryProducts(data.category_slug, 7);
 
-          const filtered = result.products.filter((item) => item.id !== data.id);
+          const filtered = result.products.filter((item) => item.id !== data.id && item.active !== false).slice(0, 6);
 
           setSimilarProducts(filtered);
         }
@@ -318,7 +322,6 @@ export default function ProductPage() {
 
   const description = product?.description || "Aucune description disponible pour ce produit.";
 
-  //Loading ...
   if (loading) {
     return (
       <div className="loading-page">
@@ -327,84 +330,91 @@ export default function ProductPage() {
     );
   }
 
-  /* NOT FOUND */
   if (!product) {
     return (
-      <div className="product-not-found">
+      <div className="pd-notfound">
         <h1>Produit introuvable</h1>
-        <p>Ce produit n'existe pas ou a été supprimé.</p>
-        <Link href="/" className="not-found-btn">
-          Retour à l'accueil
-        </Link>
+        <p>Ce produit n'existe pas ou n'est plus disponible.</p>
+        <Link href="/" className="ts-btn ts-btn-primary">Retour à l'accueil</Link>
       </div>
     );
   }
 
   const isOutOfStock = product.trackInventory && activeInventory <= 0;
-  const categoryLabel = product.categoryName || product.category_slug;
+  const category = categories.find((c) => c.slug === product.category_slug);
+  const categoryLabel = category?.label || product.category;
+  const shownOld = Number(activeOldPrice || 0);
+  const shownDiscount = shownOld > Number(activePrice) ? Math.round(((shownOld - activePrice) / shownOld) * 100) : 0;
+  const badge = productBadge(product);
+  const sold = Number(product.stats?.ordersCount || 0);
+  const ratingCount = Number(product.rating?.count || 0);
+  const shippingFee = Number(product.shipping_fee ?? 0);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: product.name, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setShared(true);
+        setTimeout(() => setShared(false), 1800);
+      }
+    } catch {}
+  };
 
   return (
-    <div className="product-page">
+    <div className="pd">
+      {/* Breadcrumb */}
+      <div className="pd-crumbs-bar">
+        <nav className="ts-container pd-crumbs" aria-label="Fil d'Ariane">
+          <Link href="/">Accueil</Link>
+          {categoryLabel && (
+            <>
+              <FiChevronRight />
+              <Link href={`/category/${product.category_slug}`}>{categoryLabel}</Link>
+            </>
+          )}
+          <FiChevronRight />
+          <span className="pd-crumb-current">{product.name}</span>
+        </nav>
+      </div>
 
-      {/* BREADCRUMB */}
-      <nav className="breadcrumb-nav">
-        <Link href="/">Accueil</Link>
-        <FiChevronRight size={14} />
-        {categoryLabel && (
-          <>
-            <Link href={`/category/${product.category_slug}`}>{categoryLabel}</Link>
-            <FiChevronRight size={14} />
-          </>
-        )}
-        <span className="breadcrumb-current">{product.name}</span>
-      </nav>
-
-      <main className="product-main">
-        <div className="product-grid">
-          {/* GALLERY */}
-          <section className="product-gallery-col">
-            <div className="gallery-card">
-              <div className="gallery-main">
+      <main className="ts-container pd-main">
+        <div className="pd-grid">
+          {/* Gallery */}
+          <section className="pd-gallery">
+            <div className="pd-panel pd-gallery-card">
+              <div className="pd-media">
+                <img src={activeImage} alt={product.name} />
+                {badge && <span className="pd-badge">{badge}</span>}
+                {shownDiscount > 0 && <span className="pd-discount">-{shownDiscount}%</span>}
+                {!manualImage && selectedVariant?.image && (
+                  <span className="pd-variant-tag">{Object.values(selectedOptions).join(" / ")}</span>
+                )}
                 {product.images?.length > 1 && (
                   <>
-                    <button className="gallery-arrow left-arrow" onClick={prevImage} aria-label="Image précédente">
+                    <button className="pd-arrow is-prev" onClick={prevImage} aria-label="Image précédente">
                       <FiChevronLeft />
                     </button>
-
-                    <button className="gallery-arrow right-arrow" onClick={nextImage} aria-label="Image suivante">
+                    <button className="pd-arrow is-next" onClick={nextImage} aria-label="Image suivante">
                       <FiChevronRight />
                     </button>
                   </>
                 )}
-
-                <Image src={activeImage} alt={product.name} fill className="product-main-img" />
-
-                {discountPercent > 0 && (
-                  <span className="gallery-badge-discount">-{discountPercent}%</span>
-                )}
-
-                {!manualImage && selectedVariant?.image && (
-                  <span className="gallery-badge-variant">
-                    {Object.values(selectedOptions).join(" / ")}
-                  </span>
-                )}
               </div>
-
               {product.images?.length > 1 && (
-                <div className="product-thumbnails">
+                <div className="pd-thumbs">
                   {product.images.map((img, index) => (
                     <button
                       key={index}
-                      className={`thumbnail-btn ${
-                        manualImage && selectedIndex === index ? "active-thumbnail" : ""
-                      }`}
+                      className={`pd-thumb ${manualImage && selectedIndex === index ? "is-active" : ""}`}
                       onClick={() => {
                         setManualImage(true);
                         setSelectedIndex(index);
                       }}
                       aria-label={`Vue ${index + 1}`}
                     >
-                      <img src={img} alt="" loading="lazy" className="thumbnail-image" />
+                      <img src={img} alt="" loading="lazy" />
                     </button>
                   ))}
                 </div>
@@ -412,133 +422,110 @@ export default function ProductPage() {
             </div>
           </section>
 
-          {/* DETAILS */}
-          <section className="product-details-col">
-            <div className="details-card">
-              <h1 className="product-title">{product.name}</h1>
+          {/* Details */}
+          <section className="pd-details">
+            <div className="pd-panel pd-details-card">
+              <h1 className="pd-title">{product.name}</h1>
 
-              {/*
-              {(product.rating || product.reviews) && (
-                <div className="rating-row">
-                  {product.rating && (
-                    <span className="rating-badge">
-                      4.9
-                      <FiStar size={13} />
+              {(ratingCount > 0 || sold > 0) && (
+                <div className="pd-rating">
+                  {ratingCount > 0 && (
+                    <span className="pd-rating-pill">
+                      {Number(product.rating.average).toFixed(1)}
+                      <FiStar />
                     </span>
                   )}
-                  {(product.reviews || product.bought) && (
-                    <span className="rating-meta">
-                      {product.reviews ? `${product.reviews} avis` : ""}
-                      {product.reviews && product.bought ? " · " : ""}
-                      {product.bought ? `${product.bought}+ achetés` : ""}
-                    </span>
-                  )}
+                  <span className="pd-muted">
+                    {ratingCount > 0 ? `${ratingCount} avis` : ""}
+                    {ratingCount > 0 && sold > 0 ? " · " : ""}
+                    {sold > 0 ? `${sold}+ achetés` : ""}
+                  </span>
                 </div>
               )}
-              */}
 
-              <div className="price-block">
-                <div className="price-row">
-                  <span className="price-current">{activePrice} TND</span>
-                  {activeOldPrice && <span className="price-old">{activeOldPrice} TND</span>}
-                  {discountPercent > 0 && <span className="price-discount-chip">-{discountPercent}%</span>}
+              <div className="pd-section">
+                <div className="pd-price-row">
+                  <span className="pd-price">{formatPrice(activePrice)}</span>
+                  {shownDiscount > 0 && <span className="pd-old">{formatPrice(shownOld)}</span>}
+                  {shownDiscount > 0 && <span className="pd-chip-red">-{shownDiscount}%</span>}
                 </div>
+                <p className="pd-note">Paiement à la livraison</p>
               </div>
 
-              <div className="description-block">
-                <h2 className="description-title">Description</h2>
-                <p className="description-text">{description}</p>
+              <div className="pd-section">
+                <h2 className="pd-h">Description</h2>
+                <p className="pd-desc">{description}</p>
               </div>
 
-              {/* VARIANTS */}
               {product.hasVariants && product.options?.length > 0 && (
-                <div className="product-variants-section">
-                  {product.options.map((option, index) => (
-                    <div key={index} className="variant-group">
-                      <div className="variant-group-top">
-                        <h4>{option.name}</h4>
-                        <span className={selectedOptions[option.name] ? "" : "variant-unselected-hint"}>
-                          {selectedOptions[option.name] || "Non sélectionné"}
-                        </span>
+                <div className="pd-section">
+                  {product.options.map((option, index) => {
+                    const boxStyle = option.values.every((v) => String(v).length <= 4);
+                    return (
+                      <div key={index} className="pd-option">
+                        <h3 className="pd-h">
+                          {option.name} :{" "}
+                          <span className={selectedOptions[option.name] ? "pd-option-value" : "pd-option-hint"}>
+                            {selectedOptions[option.name] || "Non sélectionné"}
+                          </span>
+                        </h3>
+                        <div className="pd-values">
+                          {option.values.map((value, i) => {
+                            const isOut = !isValueAvailable(option.name, value, selectedOptions);
+                            const isActive = selectedOptions[option.name] === value;
+                            return (
+                              <button
+                                key={i}
+                                type="button"
+                                disabled={isOut}
+                                className={`pd-value ${boxStyle ? "is-box" : ""} ${isActive ? "is-active" : ""}`}
+                                onClick={() => {
+                                  setVariantError("");
+                                  setManualImage(false);
+                                  setSelectedOptions((prev) => ({ ...prev, [option.name]: value }));
+                                }}
+                              >
+                                {value}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-
-                      <div className="variant-values">
-                        {option.values.map((value, i) => {
-                          const isOut = !isValueAvailable(option.name, value, selectedOptions);
-                          const isActive = selectedOptions[option.name] === value;
-
-                          return (
-                            <button
-                              key={i}
-                              type="button"
-                              disabled={isOut}
-                              className={`variant-btn ${isActive ? "active-variant" : ""} ${
-                                isOut ? "disabled-variant" : ""
-                              }`}
-                              onClick={() => {
-                                setVariantError("");
-                                setManualImage(false);
-
-                                setSelectedOptions((prev) => ({
-                                  ...prev,
-                                  [option.name]: value,
-                                }));
-                              }}
-                            >
-                              {value}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-
+                    );
+                  })}
                   {variantError && (
-                    <p className="variant-error">
-                      <FiAlertCircle size={13} />
+                    <p className="pd-error">
+                      <FiAlertCircle />
                       {variantError}
                     </p>
                   )}
                 </div>
               )}
 
-              {/* LOTS */}
               {product.lotRules?.enabled && product.lotRules?.lots?.length > 0 && (
-                <div className="product-lots-section">
-                  <div className="product-section-title">
-                    <h4>Achat en lot</h4>
-                    <p>
-                      {lotsLocked
-                        ? "Sélectionnez une option ci-dessus pour voir les lots disponibles"
-                        : "Réductions pour grandes quantités"}
-                    </p>
-                  </div>
-
-                  <div className="product-lots-grid">
+                <div className="pd-section">
+                  <h3 className="pd-h">Achat en lot</h3>
+                  <p className="pd-muted pd-small">
+                    {lotsLocked ? "Sélectionnez une option ci-dessus pour voir les lots disponibles." : "Économisez en commandant plusieurs pièces."}
+                  </p>
+                  <div className="pd-lots">
                     {product.lotRules.lots.map((lot, index) => {
                       const selected = selectedLot === index;
-                      const isDisabled =
-                        lotsLocked || (product.trackInventory && lot.quantity > activeInventory);
-
+                      const isDisabled = lotsLocked || (product.trackInventory && lot.quantity > activeInventory);
                       return (
                         <button
                           key={index}
                           type="button"
                           disabled={isDisabled}
-                          className={`product-lot-card ${selected ? "active-lot" : ""} ${
-                            isDisabled ? "disabled-lot" : ""
-                          }`}
+                          className={`pd-lot ${selected ? "is-active" : ""}`}
                           onClick={() => {
                             setSelectedLot(index);
                             setQuantity(lot.quantity);
                           }}
                         >
-                          <div>
-                            <strong>{lot.quantity} pièces</strong>
-                            <span>{(lot.price / lot.quantity).toFixed(2)} TND / unité</span>
-                          </div>
-
-                          <h5>{lot.price} TND</h5>
+                          <span className="pd-lot-qty">Lot de {lot.quantity}</span>
+                          <span className="pd-lot-unit">{formatPrice(lot.price / lot.quantity)} / unité</span>
+                          <span className="pd-lot-price">{formatPrice(lot.price)}</span>
                         </button>
                       );
                     })}
@@ -548,137 +535,120 @@ export default function ProductPage() {
             </div>
           </section>
 
-          {/* BUY BOX */}
-          <aside className="product-buybox-col">
-            <div className="buybox-wrapper">
-              <div className="buybox-card">
-                <div className="buybox-price">{totalPrice} TND</div>
+          {/* Buy box */}
+          <aside className="pd-aside">
+            <div className="pd-aside-inner">
+              <div className="pd-panel pd-buy">
+                <div className="pd-buy-price">{formatPrice(activePrice)}</div>
 
-                <div className="stock-row">
+                <div className="pd-stock">
                   {!variantSelectionComplete ? (
-                    <span className="stock-select-hint">Sélectionnez une option pour voir la disponibilité</span>
-                  ) : activeInventory > 0 ? (
+                    <span className="pd-muted">Sélectionnez une option pour voir la disponibilité</span>
+                  ) : isOutOfStock ? (
                     <>
-                      <span className="stock-dot" />
-                      <span className="stock-text">
-                        {product.trackInventory ? "En stock" : "Disponible"}
-                      </span>
-                      {product.trackInventory && (
-                        <span className="stock-count">({activeInventory} disponibles)</span>
-                      )}
+                      <span className="pd-dot is-out" />
+                      <strong>Rupture de stock</strong>
                     </>
                   ) : (
-                    <span className="stock-out">Rupture de stock</span>
+                    <>
+                      <span className={`pd-dot ${product.trackInventory && activeInventory <= 5 ? "is-low" : ""}`} />
+                      <strong>
+                        {product.trackInventory && activeInventory <= 5 ? "Bientôt épuisé" : product.trackInventory ? "En stock" : "Disponible"}
+                      </strong>
+                      {product.trackInventory && <span className="pd-muted">({activeInventory} disponibles)</span>}
+                    </>
                   )}
                 </div>
 
-                <div className="quantity-section">
+                <div className="pd-qty">
                   <label>Quantité</label>
-                  <div className="quantity-box">
+                  <div className="pd-qty-box">
                     <button onClick={decreaseQty} disabled={quantity <= 1} aria-label="Diminuer">
                       <FiMinus />
                     </button>
                     <span>{quantity}</span>
-                    <button
-                      onClick={increaseQty}
-                      disabled={product.trackInventory && quantity >= maxQuantity}
-                      aria-label="Augmenter"
-                    >
+                    <button onClick={increaseQty} disabled={product.trackInventory && quantity >= maxQuantity} aria-label="Augmenter">
                       <FiPlus />
                     </button>
                   </div>
                 </div>
 
-                <div className="total-box">
+                <div className="pd-total">
                   <span>Total</span>
-                  <h3>{totalPrice} TND</h3>
+                  <strong>{formatPrice(totalPrice)}</strong>
                 </div>
 
-                <div className="product-details-actions">
-                  <button
-                    className="add-cart-btn"
-                    disabled={isOutOfStock || !variantSelectionComplete}
-                    onClick={handleAddToCart}
-                  >
+                <div className="pd-actions">
+                  <button className="pd-btn pd-btn-primary" disabled={isOutOfStock || !variantSelectionComplete} onClick={handleAddToCart}>
                     <FiShoppingCart />
                     Ajouter au panier
                   </button>
-
-                  <button
-                    className="buy-now-btn"
-                    disabled={ordering || isOutOfStock || !variantSelectionComplete}
-                    onClick={handleBuyNow}
-                  >
+                  <button className="pd-btn pd-btn-dark" disabled={ordering || isOutOfStock || !variantSelectionComplete} onClick={handleBuyNow}>
                     <FiZap />
                     {ordering ? "Chargement..." : "Acheter maintenant"}
                   </button>
-
                   {!variantSelectionComplete && (
-                    <p className="variant-required-note">
-                      <FiAlertCircle size={12} />
+                    <p className="pd-required">
+                      <FiAlertCircle />
                       Choisissez {product.options.map((o) => o.name).join(", ")} pour continuer
                     </p>
                   )}
-
-                  {/* 
-                  <div className="secondary-actions">
-                    <button className="secondary-btn">
-                      <FiHeart size={14} /> Favoris
-                    </button>
-                    <button className="secondary-btn">
-                      <FiShare2 size={14} /> Partager
-                    </button>
-                  </div>
-                  */}
-                  
+                  <button className="pd-btn pd-btn-outline" onClick={handleShare}>
+                    <FiShare2 />
+                    {shared ? "Lien copié" : "Partager"}
+                  </button>
                 </div>
 
-                <ul className="trust-list">
-                  <li>
-                    <FiTruck size={14} />
-                    Livraison rapide
-                  </li>
-                  <li>
-                    <FiShield size={14} />
-                    Produit vérifié
-                  </li>
+                <ul className="pd-trust">
+                  <li><FiTruck />Livraison dans toute la Tunisie</li>
+                  <li><FiShield />Paiement à la livraison</li>
+                  <li><FiCheckCircle />Commande confirmée par le vendeur</li>
                 </ul>
               </div>
 
-              {/* STORE CARD */}
-              <Link href={`/profile/${product.storeSlug}`} className="store-card">
-                <div className="store-card-top">
-                  {product.storeLogo ? (
-                    <img src={product.storeLogo} alt={product.storeName} className="store-logo-img" />
-                  ) : (
-                    <div className="store-avatar-icon">
-                      <FiShoppingBag size={18} />
+              {product.storeName && (
+                <Link href={`/profile/${product.storeSlug || product.storeId}`} className="pd-panel pd-store">
+                  <div className="pd-store-top">
+                    <div className="pd-store-logo">
+                      {product.storeLogo ? <img src={product.storeLogo} alt="" /> : <BsShop />}
                     </div>
-                  )}
-
-                  <div className="store-info">
-                    <p className="store-label">Vendu par</p>
-                    <p className="store-name">{product.storeName}</p>
+                    <div className="pd-store-info">
+                      <p className="pd-muted pd-small">Vendu par</p>
+                      <p className="pd-store-name">{product.storeName}</p>
+                    </div>
+                    <FiChevronRight className="pd-store-chevron" />
                   </div>
-
-                  <FiChevronRight className="store-chevron" size={16} />
-                </div>
-
-                <div className="store-cta">Visiter la boutique</div>
-              </Link>
+                  <div className="pd-store-stats">
+                    <div>
+                      <p>Livraison</p>
+                      <strong>{shippingFee > 0 ? `${shippingFee} DT` : "Gratuite"}</strong>
+                    </div>
+                    <div>
+                      <p>Paiement</p>
+                      <strong>À la livraison</strong>
+                    </div>
+                    <div>
+                      <p>Boutique</p>
+                      <strong className="pd-link">Visiter</strong>
+                    </div>
+                  </div>
+                </Link>
+              )}
             </div>
           </aside>
         </div>
 
-        {/* SIMILAR PRODUCTS */}
         {similarProducts?.length > 0 && (
-          <section className="similar-section">
-            <div className="similar-header">
+          <section className="pd-similar">
+            <div className="pd-similar-head">
               <h2>Produits similaires</h2>
               <Link href={`/category/${product.category_slug}`}>Voir tout →</Link>
             </div>
-
-            <ProductSection showTitle={false} title="" products={similarProducts} />
+            <div className="pd-similar-grid">
+              {similarProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
           </section>
         )}
       </main>

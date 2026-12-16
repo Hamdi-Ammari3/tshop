@@ -1,3 +1,4 @@
+import './theme.css'
 import './style.css'
 import { Noto_Sans_Arabic } from "next/font/google"
 import LayoutWrapper from "./components/LayoutWrapper"
@@ -13,13 +14,13 @@ const notoArabic = Noto_Sans_Arabic({
 });
 
 export const metadata = {
-  title: "T-Shop",
-  description: "Tunisia E-commerce Platform",
+  title: "T-Shop — La marketplace tunisienne",
+  description: "T-Shop, la marketplace en ligne de la Tunisie. Achetez auprès des meilleurs vendeurs : mode, électronique, maison et bien plus.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ar">
+    <html lang="fr">
       <body id="app-container" className={notoArabic.variable}>
         <AuthProvider>
 

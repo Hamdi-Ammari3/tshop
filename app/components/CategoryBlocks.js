@@ -1,108 +1,36 @@
-"use client";
-
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
-
 import "./CategoryBlocks.css";
 
-export default function CategoryBlocks({ categories = [] }) {
-
-    if (!categories.length) {
-        return null;
-    }
+// "À chaque envie, son univers": category cards with a 2×2 image mosaic.
+export default function CategoryBlocks({ categories = [], title, subtitle }) {
+    if (!categories.length) return null;
 
     return (
-
-        <section className="category-blocks">
-
-            {/* 
-            <div className="category-blocks-header">
-
-                <div>
-
-                    <h2>
-                        Explorez toutes nos catégories
-                    </h2>
-
-                    <p>
-                        Découvrez les dernières nouveautés proposées par les meilleurs vendeurs en Tunisie.
-                    </p>
-
-                </div>
-
+        <section id="categories" className="ts-container cb">
+            <div className="cb-head">
+                <h2>{title}</h2>
+                {subtitle && <p>{subtitle}</p>}
             </div>
-            */}
 
-            <div className="category-blocks-grid">
-
-                {categories.map((category) => (
-
-                    <Link
-                        key={category.slug}
-                        href={`/category/${category.slug}`}
-                        className="category-card"
-                    >
-
-                        {/* TITLE */}
-
-                        <h3 className="category-card-title">
-
-                            {category.title}
-
-                        </h3>
-
-                        {/* IMAGES */}
-
-                        <div className="category-card-images">
-
-                            {category.images.map((image, index) => (
-
-                                <div
-                                    key={index}
-                                    className="category-image-box"
-                                >
-
-                                    <img
-                                        src={image}
-                                        alt={category.label}
-                                        loading="lazy"
-                                    />
-
-                                </div>
-
+            <div className="cb-grid">
+                {categories.map((c) => (
+                    <article key={c.slug} className="cb-card">
+                        <h3>{c.title}</h3>
+                        <Link href={`/category/${c.slug}`} className="cb-mosaic" tabIndex={-1} aria-hidden="true">
+                            {(c.images || []).slice(0, 4).map((src) => (
+                                <span key={src} className="cb-tile">
+                                    <img src={src} alt="" loading="lazy" />
+                                </span>
                             ))}
-
-                        </div>
-
-                        {/* DESCRIPTION */}
-
-                        <p className="category-card-description">
-
-                            {category.description}
-
-                        </p>
-
-                        {/* CTA */}
-
-                        <p 
-                            //href={`/category/${category.slug}`}
-                            className="category-card-link"
-                        >
-
-                            {category.cta}
-
+                        </Link>
+                        <Link href={`/category/${c.slug}`} className="cb-link">
+                            {c.cta}
                             <FiArrowRight />
-
-                        </p >
-
-                    </Link>
-
+                        </Link>
+                    </article>
                 ))}
-
             </div>
-
         </section>
-
     );
-
 }
